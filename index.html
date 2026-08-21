@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automata AI Tutor</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: auto; padding: 20px; background-color: #f4f4f9; }
+        #chat-box { background: white; padding: 20px; border-radius: 8px; height: 400px; overflow-y: auto; margin-bottom: 20px; border: 1px solid #ccc; }
+        .message { margin-bottom: 15px; line-height: 1.5; }
+        .user-msg { color: #0056b3; font-weight: bold; }
+        .ai-msg { color: #333; }
+        input[type="text"] { width: 80%; padding: 10px; border-radius: 4px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; border: none; background-color: #28a745; color: white; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>🧠 Automata & DSA AI Tutor</h2>
+    <div id="chat-box"></div>
+    <div style="display: flex; gap: 10px;">
+        <input type="text" id="prompt" placeholder="Ask about Context-Free Grammars, Turing Machines..." onkeypress="handleKeyPress(event)">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const inputField = document.getElementById("prompt");
+            const prompt = inputField.value;
+            if (!prompt) return;
+            
+            const chatBox = document.getElementById("chat-box");
+            chatBox.innerHTML += `<div class="message user-msg">You: ${prompt}</div>`;
+            inputField.value = "";
+
+            const aiMessageDiv = document.createElement("div");
+            aiMessageDiv.className = "message ai-msg";
+            aiMessageDiv.innerHTML = "<strong>Tutor:</strong> ";
+            chatBox.appendChild(aiMessageDiv);
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder("utf-8");
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    // Progressively render the text stream
+                    const chunk = decoder.decode(value, { stream: true });
+                    aiMessageDiv.innerHTML += chunk.replace(/\n/g, "<br>");
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            } catch (error) {
+                aiMessageDiv.innerHTML += "<br><em>Error connecting to server.</em>";
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>
