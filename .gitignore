@@ -1,0 +1,12 @@
+# Secret Environment Variables
+.env
+.streamlit/secrets.toml
+
+# Python Cache Files
+__pycache__/
+*.pyc
+
+# Virtual Environments
+venv/
+.venv/
+env/
